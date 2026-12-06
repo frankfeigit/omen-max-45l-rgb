@@ -1,0 +1,7 @@
+# HP OMEN MAX 45L (GT23-0xxx) RGB LED Controller udev rules
+#
+# 1. Nuvoton 0416:5020 USB HID LampArray controller (Fans & Case RGB)
+SUBSYSTEM=="usb", ATTR{idVendor}=="0416", ATTR{idProduct}=="5020", MODE="0660", GROUP="plugdev", TAG+="uaccess"
+
+# 2. Linux i2c-dev devices (for Kingston FURY DDR5 RAM RGB over AMD FCH SMBus)
+KERNEL=="i2c-[0-9]*", SUBSYSTEM=="i2c-dev", MODE="0660", GROUP="i2c", TAG+="uaccess"

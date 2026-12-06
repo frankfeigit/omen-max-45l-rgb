@@ -1,0 +1,12 @@
+[Unit]
+Description=HP OMEN MAX 45L RGB Lighting Restore & Effect Service
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/omen-rgb daemon
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=OMEN MAX 45L RGB Control
+Comment=Control Fans, Case, and DDR5 RAM RGB LEDs on HP OMEN MAX 45L
+Exec=/usr/local/bin/omen-rgb gui
+Icon=preferences-color
+Terminal=false
+Categories=Settings;HardwareSettings;System;
+Keywords=rgb;led;omen;hp;fans;ram;lighting;
