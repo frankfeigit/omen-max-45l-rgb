@@ -128,8 +128,9 @@ class TestNuvotonLampArrayProtocol(unittest.TestCase):
 class _MockSmbus:
     """In-memory mock SMBus backend simulating two Kingston FURY Beast DDR5 DIMMs."""
 
-    def __init__(self, dimm_addrs=(0x61, 0x63)):
+    def __init__(self, dimm_addrs=(0x61, 0x63), model_code=0x10):
         self.dimm_addrs = set(dimm_addrs)
+        self.model_code = model_code
         self.writes: list[tuple[int, int, int]] = []
         self.in_tx: dict[int, bool] = {}
 
@@ -153,7 +154,7 @@ class _MockSmbus:
     def read_word_data(self, addr: int, reg: int) -> int:
         if addr not in self.dimm_addrs:
             raise OSError(errno.ENXIO, "No such device or address")
-        sig = {1: ord("F"), 2: ord("U"), 3: ord("R"), 4: ord("Y"), REG_MODEL: 0x10}
+        sig = {1: ord("F"), 2: ord("U"), 3: ord("R"), 4: ord("Y"), REG_MODEL: self.model_code}
         if reg in sig:
             return (sig[reg] << 8) | 0x00
         return 0x0000
@@ -208,6 +209,13 @@ class TestKingstonFuryRamProtocol(unittest.TestCase):
         self.assertEqual(written_map[(0x61, REG_MODE)], 0x10)
         self.assertEqual(written_map[(0x61, REG_LED_BASE_RED)], 0)
         self.assertEqual(written_map[(0x61, REG_LED_BASE_RED + 3 * 11)], 220)
+
+    def test_probe_accepts_hp_oem_model_0x13(self):
+        mock = _MockSmbus(dimm_addrs=(0x61, 0x63), model_code=0x13)
+        dimms = probe_fury_dimms_on_backend(mock, delay_s=0)
+        self.assertEqual(len(dimms), 2)
+        self.assertEqual(dimms[0].model_code, 0x13)
+        self.assertIn("HP OEM", dimms[0].model_name)
 
 
 class TestConfigAndCli(unittest.TestCase):

@@ -18,7 +18,7 @@ Zero external Python packages required — uses Python 3 standard library, syste
 2. **Memory Modules (DDR5 RAM) — Kingston FURY RGB over AMD FCH SMBus**
    - Communicates via the AMD FCH SMBus controller (`1022:790b`, `i2c_piix4`) at DDR5 RGB addresses `0x60–0x67` using the verified OpenRGB `KingstonFuryDRAMController` protocol.
    - **Important HP BIOS detail**: On the HP 8E55 motherboard, ACPI defines `\_SB.SBSN` (`0x0B00–0x0B1F`), causing Linux's default `acpi_enforce_resources=strict` to block `i2c_piix4`. Passing `acpi_enforce_resources=lax` (via `./install.sh --enable-ram-smbus`) exposes `/dev/i2c-*` for the AMD SMBus after one reboot.
-   - **Safety guards**: Never scans NVIDIA/AMDGPU I2C buses, never uses `I2C_SLAVE_FORCE`, never writes to SPD EEPROM addresses (`0x50–0x57`), and requires an exact `"FURY"` ASCII signature plus known DDR5 model code (`0x10`, `0x11`, `0x12`, `0x15`) before sending any RGB commands.
+   - **Safety guards**: Never scans NVIDIA/AMDGPU I2C buses, never uses `I2C_SLAVE_FORCE`, never writes to SPD EEPROM addresses (`0x50–0x57`), and requires an exact `"FURY"` ASCII signature plus known DDR5 model code (`0x10`, `0x11`, `0x12`, `0x13`, `0x15`) before sending any RGB commands.
 
 ---
 

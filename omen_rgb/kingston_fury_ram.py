@@ -44,6 +44,7 @@ FURY_MODELS_DDR5 = {
     0x10: "Kingston FURY Beast DDR5 RGB",
     0x11: "Kingston FURY Renegade DDR5 RGB",
     0x12: "Kingston FURY Beast White DDR5 RGB",
+    0x13: "HP OEM Kingston FURY Beast DDR5 RGB",
     0x15: "Kingston FURY Beast (v2) DDR5 RGB",
 }
 
