@@ -250,7 +250,7 @@ def _cmd_daemon(_args: argparse.Namespace) -> int:
 
     runner = FanEffectRunner(on_error=lambda e: print(f"[daemon] fan effect error: {e}", file=sys.stderr))
 
-    def _apply_current() -> dict:
+    def _apply_current() -> tuple[dict, dict[str, str]]:
         cfg = load_config()
         status = apply_all_once(cfg, target="all")
         for k, v in status.items():
@@ -259,9 +259,12 @@ def _cmd_daemon(_args: argparse.Namespace) -> int:
             runner.start(cfg)
         else:
             runner.stop()
-        return cfg
+        return cfg, status
 
-    cfg = _apply_current()
+    cfg, status = _apply_current()
+    if any(v != "ok" for v in status.values()):
+        # Let systemd Restart=on-failure retry if USB/SMBus isn't ready yet at boot
+        return 1
     if cfg["fans"].get("mode") not in FanEffectRunner.ANIMATED_MODES:
         # Static / hardware modes persist until reboot/sleep; exit cleanly if one-shot
         return 0
@@ -270,7 +273,7 @@ def _cmd_daemon(_args: argparse.Namespace) -> int:
         while not stop:
             if reload_flag:
                 reload_flag = False
-                cfg = _apply_current()
+                cfg, _status = _apply_current()
                 if cfg["fans"].get("mode") not in FanEffectRunner.ANIMATED_MODES:
                     break
             time.sleep(0.25)

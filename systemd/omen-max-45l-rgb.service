@@ -1,6 +1,6 @@
 [Unit]
 Description=HP OMEN MAX 45L RGB Lighting Restore & Effect Service
-After=graphical-session.target
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple
