@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import errno
+import os
 import pathlib
 import struct
 import tempfile
 import unittest
+from unittest import mock
 
 from omen_rgb.cli import build_parser
 from omen_rgb.config import format_hex, load_config, parse_color, save_config
@@ -244,6 +246,14 @@ class TestConfigAndCli(unittest.TestCase):
         self.assertEqual(args.color, "cyan")
         self.assertEqual(args.target, "fans")
         self.assertEqual(args.brightness, 65)
+
+    def test_gui_defaults_to_cpu_cairo_rendering(self):
+        from omen_rgb.gui import _configure_cpu_rendering
+
+        with mock.patch.dict(os.environ, {}, clear=True):
+            _configure_cpu_rendering()
+            self.assertEqual(os.environ.get("GSK_RENDERER"), "cairo")
+            self.assertEqual(os.environ.get("GDK_DISABLE"), "vulkan,gl")
 
 
 if __name__ == "__main__":
